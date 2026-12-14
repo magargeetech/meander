@@ -646,6 +646,8 @@ function icon(id, x, y, col) {               // simple line icons
 }
 
 let waveT = null, waveAmp = 0;
+// minutes:seconds, both two digits (03:00). Rounds up, so a countdown reads 03:00 at the start and 00:00 only at the end
+const mmss2 = (sec) => { sec = Math.max(0, Math.ceil(sec - 1e-6)); return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0"); };
 function draw() {
   const dpr = window.devicePixelRatio || 1, px = Math.round(cv.clientWidth * dpr);
   if (cv.width !== px) { cv.width = px; cv.height = px; }
@@ -692,13 +694,13 @@ function draw() {
   ctx.beginPath(); ctx.moveTo(cx + Math.cos(pa) * 82, cy + Math.sin(pa) * 82); ctx.lineTo(cx + Math.cos(pa) * 106, cy + Math.sin(pa) * 106); ctx.stroke();
   ctx.textAlign = "center";
   const font = (w, s) => `${w} ${s}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
-  if (sim.running) {
-    ctx.fillStyle = lv(8); ctx.font = font(600, 54); ctx.fillText(mmss(sim.t - sim.pieceT0), cx, cy + 8);
+  if (sim.running) {   // counts down to the end of the song (the last fade shows 00:00)
+    const left = sim.totalMin * 60 - (sim.t - sim.pieceT0);
+    ctx.fillStyle = lv(8); ctx.font = font(600, 54); ctx.fillText(mmss2(left), cx, cy + 8);
     ctx.font = font(500, 16); ctx.fillText(sim.phase === "ending" ? "FADING" : sim.now.toUpperCase(), cx, cy + 36);
   } else {
-    ctx.fillStyle = lv(15); ctx.font = font(600, 54); ctx.fillText(sim.totalMin, cx, cy + 8);
-    ctx.fillStyle = lv(8); ctx.font = font(500, 16); ctx.fillText("MINUTES", cx, cy + 36);
-    ctx.fillStyle = lv(5); ctx.font = font(400, 13); ctx.fillText("click to start", cx, cy + 58);
+    ctx.fillStyle = lv(15); ctx.font = font(600, 54); ctx.fillText(mmss2(sim.totalMin * 60), cx, cy + 8);
+    ctx.fillStyle = lv(5); ctx.font = font(400, 13); ctx.fillText("click to start", cx, cy + 36);
   }
 
   // ---- element buttons: lit by level; while playing they breathe with the wave,
